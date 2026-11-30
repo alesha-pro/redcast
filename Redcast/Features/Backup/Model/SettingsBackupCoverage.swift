@@ -232,6 +232,11 @@ enum SettingsBackupCoverage {
             "Only means something beside the Voice AI switches, which never travel in a backup.",
         AppSettingsKey.voiceVocabulary.rawValue:
             "Only means something beside the Voice AI switches, which never travel in a backup.",
+        AppSettingsKey.voiceLocalCleanup.rawValue:
+            "Sends on-device transcripts to an AI destination; a flag that grants a capability is "
+            + "never carried by a backup.",
+        AppSettingsKey.voiceLocalCleanupModel.rawValue:
+            "Names an external AI destination for dictated text; an import must not choose one.",
         AppSettingsKey.voiceDictationModes.rawValue:
             "Only means something beside the Voice AI switches, which never travel in a backup.",
         // Fork: cloud dictation's languages and app context.

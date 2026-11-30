@@ -445,6 +445,11 @@ enum SettingsSearchCatalog {
             .dictationCloudTranscription, "Transcribe in the cloud",
             keywords: ["gemini", "openrouter", "openai", "gpt-transcribe", "wispr", "online", "ai"]),
         .init(.dictationCloudTranscription, "Clean up speech", keywords: ["filler", "verbatim"]),
+        // Fork: Clean up speech for the on-device engine; the section hides while cloud is on.
+        .init(
+            .dictationLocalCleanup, "Clean up with AI",
+            keywords: ["filler", "vocabulary", "freeflow", "rewrite", "apple intelligence", "parakeet"]),
+        .init(group: .dictationLocalCleanup, "Cleanup model", keywords: ["chat model", "reasoning effort"]),
         .init(
             .dictationCloudTranscription, "Words to spell exactly",
             keywords: ["vocabulary", "names", "dictionary"]),

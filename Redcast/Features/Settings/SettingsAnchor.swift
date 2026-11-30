@@ -71,6 +71,7 @@ extension SettingsAnchor {
     static let dictationMemory = Self(tab: .dictation, title: "Memory")
     static let dictationOutput = Self(tab: .dictation, title: "Output")
     static let dictationCloudTranscription = Self(tab: .dictation, title: "Cloud transcription")
+    static let dictationLocalCleanup = Self(tab: .dictation, title: "AI cleanup")  // Fork
     static let dictationModes = Self(tab: .dictation, title: "Dictation modes")
     static let dictationModesByApp = Self(tab: .dictation, title: "Modes by app")
     static let dictationHistory = Self(tab: .dictation, title: "History")  // Fork: transcripts

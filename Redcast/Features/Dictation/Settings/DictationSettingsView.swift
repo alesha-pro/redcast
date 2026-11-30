@@ -84,6 +84,7 @@ struct DictationSettingsView: View {
                 }
 
                 VoiceCloudDictationSection()
+                VoiceLocalCleanupSection()  // Fork: Clean up speech on device
 
                 Section {
                     Picker(selection: familyBinding) {

@@ -6,6 +6,7 @@ enum FullBackupConsent: String, CaseIterable, Codable, Sendable {
     case mcpEnabled
     case quickActionsEnabled
     case cloudDictation
+    case localDictationCleanup  // Fork: Clean up speech for the on-device engine
     case askByVoice
     case liveVoice
     case dictationEnabled
@@ -30,6 +31,7 @@ enum FullBackupConsent: String, CaseIterable, Codable, Sendable {
         case .mcpEnabled: return .mcpEnabled
         case .quickActionsEnabled: return .quickActionsEnabled
         case .cloudDictation: return .voiceCloudDictation
+        case .localDictationCleanup: return .voiceLocalCleanup
         case .askByVoice: return .voiceAskEnabled
         case .liveVoice: return .liveVoiceEnabled
         case .dictationEnabled: return .dictationEnabled
@@ -55,6 +57,7 @@ enum FullBackupConsent: String, CaseIterable, Codable, Sendable {
         case .mcpEnabled: return String(localized: "MCP Servers")
         case .quickActionsEnabled: return String(localized: "Quick Actions")
         case .cloudDictation: return String(localized: "Cloud dictation")
+        case .localDictationCleanup: return String(localized: "AI cleanup for dictation")
         case .askByVoice: return String(localized: "Ask by Voice")
         case .liveVoice: return String(localized: "Live Voice")
         case .dictationEnabled: return String(localized: "Dictation")

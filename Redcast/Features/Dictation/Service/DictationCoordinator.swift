@@ -18,6 +18,9 @@ final class DictationCoordinator {
     private let confirmEnable: () async -> Bool
     private let cloudIsOn: @MainActor () -> Bool
     private let cloudTranscribe: @MainActor ([Float], String?) async throws -> String
+    // Fork: Clean up speech for the on-device engine, a chat model's pass over its transcript.
+    private let localCleanupIsOn: @MainActor () -> Bool
+    private let localCleanup: @MainActor (String) async -> String
     private let isMicrophoneBusy: @MainActor () -> Bool
     // Fork: Dictation History, before the capsule closes: text, transcript, samples, target.
     private let finished: @MainActor (String, String, Int, InjectionTarget?) -> Void
@@ -47,6 +50,8 @@ final class DictationCoordinator {
         showMessage: @escaping (String, DialogTone) -> Void,
         cloudIsOn: @escaping @MainActor () -> Bool = { false },
         cloudTranscribe: @escaping @MainActor ([Float], String?) async throws -> String = { _, _ in "" },
+        localCleanupIsOn: @escaping @MainActor () -> Bool = { false },
+        localCleanup: @escaping @MainActor (String) async -> String = { $0 },
         // Fork: lends the capsule to Voice AI, which names its dictation mode above it.
         capsule: (DictationPanelController) -> Void = { _ in },
         finished: @escaping @MainActor (String, String, Int, InjectionTarget?) -> Void = { _, _, _, _ in },
@@ -63,6 +68,8 @@ final class DictationCoordinator {
         self.showMessage = showMessage
         self.cloudIsOn = cloudIsOn
         self.cloudTranscribe = cloudTranscribe
+        self.localCleanupIsOn = localCleanupIsOn
+        self.localCleanup = localCleanup
         self.isMicrophoneBusy = isMicrophoneBusy
         self.finished = finished
         self.failed = failed  // Fork: Dictation History
@@ -268,8 +275,12 @@ final class DictationCoordinator {
                 return
             }
             do {
-                let transcript = try await transcribe(tail, model: model, language: language)
+                var transcript = try await transcribe(tail, model: model, language: language)
                 guard token == current else { return }
+                if !cloudIsOn(), localCleanupIsOn() {
+                    transcript = await localCleanup(transcript)
+                    guard token == current else { return }
+                }
                 // A mic belongs to its field: the text goes in there, never to the clipboard.
                 let context = destination.pastes ? insertionContext() : nil
                 let text = DictationTextFormatter.format(
@@ -339,7 +350,9 @@ final class DictationCoordinator {
     }
 
     private func startLiveInsertion(token current: UUID) {
-        guard insertionPastes, settings.dictationLiveInsertion, !cloudIsOn() else { return }
+        // Cleanup rewrites the whole transcript, so nothing is pasted before it has run.
+        guard insertionPastes, settings.dictationLiveInsertion, !cloudIsOn(), !localCleanupIsOn()
+        else { return }
         liveTask = Task { [weak self] in
             guard let self else { return }
             while !Task.isCancelled {

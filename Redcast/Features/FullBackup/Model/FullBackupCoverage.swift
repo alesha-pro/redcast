@@ -79,6 +79,8 @@ enum FullBackupCoverage {
         .voiceDictationRewriteEffort: .section(.voice),
         .voiceDictationCleanup: .section(.voice),
         .voiceVocabulary: .section(.voice),
+        .voiceLocalCleanup: .consent(.voice),
+        .voiceLocalCleanupModel: .section(.voice),
         .voiceDictationModes: .section(.voice),
         .voiceDictationLanguages: .section(.voice),
         .voiceDictationAppContext: .section(.voice),

@@ -41,6 +41,16 @@ final class AppCore {
                 tone: .neutral, confirmRole: .standard)
         },
         dictatedApp: { [unowned self] in self.dictationCoordinator.target?.externalApp })
+    // Fork: Clean up speech for the on-device engine, on any chat route including Apple Intelligence.
+    @ObservationIgnored private(set) lazy var voiceLocalCleanup = VoiceLocalCleanup(
+        voice: voiceSettings
+    ) { [unowned self] selection in
+        let provider = try AIProviderFactory.make(
+            selection: selection, settings: self.aiSettings, subscription: self.chatGPTSubscription,
+            installedAI: self.installedAI, codexPlan: self.codexPlan,
+            guardrails: .permissiveContentTransformations)
+        return UsageRecordingProvider.wrapping(provider, for: selection, as: .voice)
+    }
     let windowMover = WindowMover()
     let spaceSwitcher = SpaceSwitcher()
     let inputSourceSwitcher = InputSourceSwitcher()
@@ -126,6 +136,8 @@ final class AppCore {
         cloudIsOn: { [unowned self] in self.voiceCloud.isOn },
         // Fork: cloud dictation is told the languages its own setting names, not the local model's.
         cloudTranscribe: { [unowned self] samples, _ in try await self.voiceCloud.transcribe(samples) },
+        localCleanupIsOn: { [unowned self] in self.voiceLocalCleanup.isOn },  // Fork: Clean up speech
+        localCleanup: { [unowned self] in await self.voiceLocalCleanup.clean($0) },
         capsule: { [unowned self] in self.voiceCloud.attach(to: $0) },
         finished: { [unowned self] in  // Fork: Dictation History
             self.dictationHistoryCoordinator.recordDictation(

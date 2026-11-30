@@ -170,9 +170,19 @@ enum VoicePrompt {
         """
     ].joined(separator: "\n\n")
 
-    static func cleanupRequest(transcript: String) -> AIRequest {
-        AIRequest(
-            instructions: cleanupInstructions,
+    /// A speech model misspells what it never learned; the list names the right spelling.
+    static func cleanupRequest(transcript: String, vocabulary: String = "") -> AIRequest {
+        var instructions = cleanupInstructions
+        if let vocabulary = vocabularyLine(vocabulary) {
+            instructions += """
+
+
+                The transcript may misspell these words, which the user uses often; where one \
+                sounds like what was written, spell it exactly as listed: \(vocabulary).
+                """
+        }
+        return AIRequest(
+            instructions: instructions,
             messages: [AIMessage(role: .user, text: "Text:\n" + transcript)])
     }
 

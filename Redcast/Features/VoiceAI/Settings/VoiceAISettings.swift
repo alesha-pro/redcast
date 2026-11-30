@@ -32,6 +32,14 @@ final class VoiceAISettings {
     var vocabulary: String {
         didSet { defaults.set(vocabulary, forKey: Key.voiceVocabulary.rawValue) }
     }
+    /// Off by default: an on-device transcript goes to `localCleanupModel` before it is inserted.
+    var localCleanup: Bool {
+        didSet { defaults.set(localCleanup, forKey: Key.voiceLocalCleanup.rawValue) }
+    }
+    /// Any chat route, Apple Intelligence included; nil leaves the transcript as heard.
+    var localCleanupModel: AIModelSelection? {
+        didSet { persist(localCleanupModel, forKey: .voiceLocalCleanupModel) }
+    }
     /// `DictationLanguage` raw values; until chosen, the Mac's own languages.
     var languages: [String] {
         didSet { defaults.set(languages, forKey: Key.voiceDictationLanguages.rawValue) }
@@ -69,6 +77,8 @@ final class VoiceAISettings {
         dictationRewriteEffort = defaults.string(forKey: Key.voiceDictationRewriteEffort.rawValue)
         cleanup = defaults.object(forKey: Key.voiceDictationCleanup.rawValue) as? Bool ?? true
         vocabulary = defaults.string(forKey: Key.voiceVocabulary.rawValue) ?? ""
+        localCleanup = defaults.bool(forKey: Key.voiceLocalCleanup.rawValue)
+        localCleanupModel = Self.selection(defaults.data(forKey: Key.voiceLocalCleanupModel.rawValue))
         languages = VoiceLanguagePolicy.normalized(
             defaults.stringArray(forKey: Key.voiceDictationLanguages.rawValue)
                 ?? VoiceLanguagePolicy.defaults(preferred: preferredLanguages))

@@ -14,6 +14,7 @@ struct VoiceCoordinatorTests {
         try await cloudContext()
         try await cloudContextWithoutVision()
         try await cloudRetry()
+        try await localCleanup()
         try await askConsent()
         try await askAnswer()
         try await askInsert()
@@ -39,6 +40,61 @@ struct VoiceCoordinatorTests {
         connection: router.id, model: "google/gemini-3.1-flash-lite", effort: "minimal")
     static let routerAsk = AIModelSelection.api(
         connection: router.id, model: "google/gemini-3.8-flash", effort: "low")
+
+    // MARK: - Local cleanup
+
+    /// Fork: Clean up speech for the on-device engine; every failure inserts the transcript as heard.
+    static func localCleanup() async throws {
+        let defaults = UserDefaults(suiteName: "voice-local-cleanup-\(UUID().uuidString)")!
+        let voice = VoiceAISettings(defaults: defaults, preferredLanguages: ["en-US"])
+        let made = Box<[AIModelSelection]>([])
+        let reply = Box<ScriptedProvider.Reply>(.text("<transcript>@hue dim Ufficio by 20%</transcript>"))
+        let cleanup = VoiceLocalCleanup(voice: voice, timeout: .milliseconds(200)) { selection in
+            made.value.append(selection)
+            if case .fail = reply.value { throw AIProviderError.unavailable("off") }
+            return ScriptedProvider(reply: reply.value)
+        }
+        let heard = "at hue dim ufficio by twenty percent"
+        var cleaned = ""
+
+        cleaned = await cleanup.clean(heard)
+        expect(cleaned == heard && made.value.isEmpty, "off sends nothing")
+        voice.localCleanup = true
+        cleaned = await cleanup.clean(heard)
+        expect(!cleanup.isOn && cleaned == heard, "on without a model sends nothing")
+        voice.localCleanupModel = .appleIntelligence
+        voice.vocabulary = "Ufficio, Comodino"
+        expect(cleanup.isOn, "on with a model")
+        cleaned = await cleanup.clean(heard)
+        expect(cleaned == "@hue dim Ufficio by 20%", "the tagged reply replaces it")
+        expect(made.value == [.appleIntelligence], "the chosen route is asked")
+        let sent = ScriptedProvider.requests.last
+        expect(
+            sent?.messages.map(\.text) == ["Text:\n" + heard]
+                && sent?.instructions?.contains("Ufficio, Comodino") == true,
+            "the transcript goes as material, the words to spell in the instructions")
+
+        reply.value = .fail
+        cleaned = await cleanup.clean(heard)
+        expect(cleaned == heard, "a route that cannot be made keeps the transcript")
+        reply.value = .error
+        cleaned = await cleanup.clean(heard)
+        expect(cleaned == heard, "a failed stream keeps the transcript")
+        reply.value = .text("<transcript>" + VoicePrompt.noSpeech + "</transcript>")
+        cleaned = await cleanup.clean(heard)
+        expect(cleaned == heard, "no speech keeps the transcript")
+        reply.value = .text("<transcript>" + String(repeating: "an answer, not a cleanup ", count: 20) + "</transcript>")
+        cleaned = await cleanup.clean(heard)
+        expect(cleaned == heard, "a reply far longer than the speech keeps the transcript")
+        reply.value = .hang
+        let started = ContinuousClock.now
+        cleaned = await cleanup.clean(heard)
+        expect(cleaned == heard, "a model past the timeout keeps the transcript")
+        expect(ContinuousClock.now - started < .seconds(2), "the timeout does not wait for the model")
+
+        let cleanupPrompt = VoicePrompt.cleanupRequest(transcript: heard, vocabulary: " , ")
+        expect(cleanupPrompt.instructions == VoicePrompt.cleanupInstructions, "no words, no vocabulary line")
+    }
 
     // MARK: - Cloud transcription
 
@@ -1746,5 +1802,31 @@ final class TextInjector {
         let landing = pending
         pending = []
         landing.forEach { $0() }
+    }
+}
+
+/// Fork: Clean up speech's provider, scripted per call.
+@MainActor
+final class Box<Value> {
+    var value: Value
+    init(_ value: Value) { self.value = value }
+}
+
+struct ScriptedProvider: AIProvider {
+    enum Reply: Sendable { case text(String), error, hang, fail }
+    nonisolated(unsafe) static var requests: [AIRequest] = []
+    let reply: Reply
+
+    func stream(_ request: AIRequest) -> AIProviderStream {
+        Self.requests.append(request)
+        let (stream, continuation) = AIProviderStream.makeStream()
+        switch reply {
+        case .text(let text):
+            continuation.yield(.text(text))
+            continuation.finish()
+        case .error: continuation.finish(throwing: AIProviderError.unavailable("down"))
+        case .hang, .fail: break
+        }
+        return stream
     }
 }
