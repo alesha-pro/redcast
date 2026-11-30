@@ -125,6 +125,8 @@ enum AppSettingsKey: String, CaseIterable {
     case voiceDictationRewriteEffort = "voiceDictationRewriteEffort"
     case voiceDictationCleanup = "voiceDictationCleanup"
     case voiceVocabulary = "voiceVocabulary"
+    case voiceLocalCleanup = "voiceLocalCleanup"
+    case voiceLocalCleanupModel = "voiceLocalCleanupModel"
     case voiceDictationModes = "voiceDictationModes"
     // Fork: cloud dictation's languages and how much of the app in front it is told.
     case voiceDictationLanguages = "voiceDictationLanguages"

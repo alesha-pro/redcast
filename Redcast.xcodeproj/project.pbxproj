@@ -1160,6 +1160,7 @@
 		F4A274B0619D22828D0FB42C /* InstalledAIEnvironmentKeychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3077AD34CC2CFE7D77C248CA /* InstalledAIEnvironmentKeychain.swift */; };
 		F546928AEB760D63A400E49F /* LiveVoiceCapsuleController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0C4E4F545F4097C7A4AB1B8 /* LiveVoiceCapsuleController.swift */; };
 		F5BFAB63D5E788CCF8E78A9E /* VoiceCloudTranscriber.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3A7974216BE4C465B78ECB0 /* VoiceCloudTranscriber.swift */; };
+		38AADD03A781E2C76CF3D22F /* VoiceLocalCleanup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F2CD04FF2BEA6269C7F00A7 /* VoiceLocalCleanup.swift */; };
 		F5CAFBD297E20B9462B2934C /* EmojiScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = DADD09B07C38FEE5F4E95DBF /* EmojiScreen.swift */; };
 		F5FD3DD3B4D84B1CABA08E50 /* AgentTerminalRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 768FE18B28D7F058AD843035 /* AgentTerminalRunner.swift */; };
 		F62769C32433093A93B067C9 /* SettingsAnchor.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF80F1A3FB983EC7255F9E5F /* SettingsAnchor.swift */; };
@@ -2153,6 +2154,7 @@
 		C2C945D6BB1BEC359A299850 /* CustomWindowSizeEditorPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomWindowSizeEditorPanel.swift; sourceTree = "<group>"; };
 		C325FDBD7BCDF4AC1CA4777D /* ClipboardTextWorker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipboardTextWorker.swift; sourceTree = "<group>"; };
 		C3A7974216BE4C465B78ECB0 /* VoiceCloudTranscriber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceCloudTranscriber.swift; sourceTree = "<group>"; };
+		7F2CD04FF2BEA6269C7F00A7 /* VoiceLocalCleanup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceLocalCleanup.swift; sourceTree = "<group>"; };
 		C3C122A7D5089470A8E27D09 /* SnippetsSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippetsSettingsView.swift; sourceTree = "<group>"; };
 		C3FB8C2AA3ACC1A338BE90FF /* FileSearchPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileSearchPolicy.swift; sourceTree = "<group>"; };
 		C474143BFD316CB972EECE48 /* KeyboardRemapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardRemapper.swift; sourceTree = "<group>"; };
@@ -3332,6 +3334,7 @@
 				A763D56D7A3714045EA05F5F /* VoiceAIRoute.swift */,
 				04BEBE6F81DA972862A623F6 /* VoiceAppContextReader.swift */,
 				C3A7974216BE4C465B78ECB0 /* VoiceCloudTranscriber.swift */,
+				7F2CD04FF2BEA6269C7F00A7 /* VoiceLocalCleanup.swift */,
 				59FC73D46F2E756684AAE7BB /* VoiceMediaEncoder.swift */,
 				766B5BD44EE237F5158A4BC2 /* VoiceSelectionAccess.swift */,
 				FC0C61A483BF08DCBB32D548 /* VoiceTranscriptionClient.swift */,
@@ -6878,6 +6881,7 @@
 				F111C987D64B4684B0EDC567 /* VoiceAudio.swift in Sources */,
 				0D356166950429B80FC2E8C2 /* VoiceCloudDictationSection.swift in Sources */,
 				F5BFAB63D5E788CCF8E78A9E /* VoiceCloudTranscriber.swift in Sources */,
+				38AADD03A781E2C76CF3D22F /* VoiceLocalCleanup.swift in Sources */,
 				8DF32AD0C312E9711DBD8B23 /* VoiceEditReply.swift in Sources */,
 				53229323C968931329D78D81 /* VoiceInsertPolicy.swift in Sources */,
 				799DF6FCE0024DC2FF2B6BF9 /* VoiceLanguagePolicy.swift in Sources */,

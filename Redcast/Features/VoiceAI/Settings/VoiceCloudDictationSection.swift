@@ -178,3 +178,60 @@ struct VoiceCloudDictationSection: View {
             })
     }
 }
+
+/// Clean up speech for the on-device engine; cloud transcription has its own, so this hides then.
+struct VoiceLocalCleanupSection: View {
+    @Environment(AppCore.self) private var core
+
+    var body: some View {
+        let voice = core.voiceSettings
+        if !voice.cloudDictation { section(voice: voice) }
+    }
+
+    private func section(voice: VoiceAISettings) -> some View {
+        @Bindable var voice = voice
+        return Section {
+            Toggle(isOn: $voice.localCleanup) {
+                SettingsRowTitle(.dictationLocalCleanup, "Clean up with AI")
+                Text("Send each transcript, never the audio, to a chat model that leaves out fillers and spells your words.")
+            }
+            if voice.localCleanup {
+                AIModelSelectionRows(
+                    selection: voice.localCleanupModel,
+                    select: { core.voiceSettings.localCleanupModel = $0 },
+                    modelLabel: {
+                        SettingsRowTitle(.dictationLocalCleanup, "Cleanup model")
+                        if voice.localCleanupModel == nil {
+                            Text("Nothing is cleaned up until you choose one.")
+                                .foregroundStyle(Theme.Colors.warningInk)
+                        } else {
+                            Text("Apple Intelligence keeps the text on this Mac.")
+                        }
+                    },
+                    effortLabel: {
+                        SettingsRowTitle(.dictationLocalCleanup, "Reasoning effort")
+                    })
+                TextField(
+                    text: vocabularyBinding,
+                    prompt: Text(verbatim: "Redcast, OpenRouter, Kubernetes")
+                ) {
+                    SettingsRowTitle(.dictationLocalCleanup, "Words to spell exactly")
+                }
+            }
+        } header: {
+            SettingsSectionHeader(.dictationLocalCleanup)
+        } footer: {
+            Text(
+                """
+                When the model fails or takes longer than six seconds, the transcript goes in as heard. \
+                Insert while recording stays off.
+                """)
+        }
+    }
+
+    private var vocabularyBinding: Binding<String> {
+        Binding(
+            get: { core.voiceSettings.vocabulary },
+            set: { core.voiceSettings.vocabulary = String($0.prefix(VoicePrompt.maxVocabularyLength)) })
+    }
+}

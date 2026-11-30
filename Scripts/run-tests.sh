@@ -1005,6 +1005,7 @@ run index live-voice-live  Redcast/Platform/Appearance.swift Redcast/DesignSyste
 run voice-coordinator-test Redcast/Features/VoiceAI/Model/*.swift \
                            Redcast/Features/Agents/Model/ChatToolContent.swift \
                            Redcast/Features/VoiceAI/Service/VoiceCloudTranscriber.swift \
+                           Redcast/Features/VoiceAI/Service/VoiceLocalCleanup.swift \
                            Redcast/Features/VoiceAI/Service/VoiceMediaEncoder.swift \
                            Redcast/Features/VoiceAI/Settings/VoiceAISettings.swift \
                            Redcast/Features/VoiceAI/UI/VoiceAskCoordinator.swift \

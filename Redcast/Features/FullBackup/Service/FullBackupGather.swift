@@ -74,7 +74,8 @@ enum FullBackupGather {
             liveVoiceAudioMode: liveVoice.audioMode.rawValue,
             liveVoiceEffort: liveVoice.effort.rawValue, liveVoiceLanguage: liveVoice.language,
             consents: .recording([
-                .cloudDictation: voice.cloudDictation, .askByVoice: voice.askEnabled,
+                .cloudDictation: voice.cloudDictation, .localDictationCleanup: voice.localCleanup,
+                .askByVoice: voice.askEnabled,
                 .liveVoice: liveVoice.enabled, .dictationEnabled: settings.dictationEnabled,
                 .dictationAppScreenshot: voice.appContext == .screenshot
             ]))

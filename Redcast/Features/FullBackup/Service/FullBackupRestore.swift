@@ -535,6 +535,7 @@ enum FullBackupRestore {
         case .mcpEnabled: return settings.mcpEnabled
         case .quickActionsEnabled: return settings.quickActionsEnabled
         case .cloudDictation: return voice.cloudDictation
+        case .localDictationCleanup: return voice.localCleanup
         case .askByVoice: return voice.askEnabled
         case .liveVoice: return core.liveVoiceSettings.enabled
         case .dictationEnabled: return settings.dictationEnabled
