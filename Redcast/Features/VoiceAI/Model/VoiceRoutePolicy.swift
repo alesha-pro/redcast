@@ -48,10 +48,24 @@ enum VoiceRoutePolicy {
         AIConnection.ReasoningOptions.providerDefault
     ]
 
-    /// Only OpenAI's own API is sent to `/audio/transcriptions`; elsewhere every model takes chat.
+    /// OpenAI's own API, or a transcription server on this Mac, is sent to `/audio/transcriptions`;
+    /// elsewhere every model takes chat.
     static func transcribesOnly(_ selection: AIModelSelection, connections: [AIConnection]) -> Bool {
-        routeConnection(selection, in: connections)?.provider == .openAI
-            && selection.model.hasPrefix(transcriptionModel)
+        guard let connection = routeConnection(selection, in: connections) else { return false }
+        if connection.provider == .openAI { return selection.model.hasPrefix(transcriptionModel) }
+        return isLocalTranscriber(selection.model, on: connection)
+    }
+
+    /// A loopback OpenAI-compatible server whose model only transcribes (cohere-transcribe, whisper…):
+    /// the audio never leaves the Mac, and the model takes no chat request.
+    static func isLocalTranscriber(_ model: String, on connection: AIConnection) -> Bool {
+        connection.provider == .openAICompatible && AIEndpointPolicy.isLoopback(connection.baseURL)
+            && isTranscriptionModel(model)
+    }
+
+    static func isTranscriptionModel(_ model: String) -> Bool {
+        let name = model.lowercased()
+        return name.hasPrefix(transcriptionModel) || name.contains("transcribe") || name.contains("whisper")
     }
 
     /// The chat model on the same connection that cleans up or rewrites what a transcriber heard.
@@ -61,6 +75,16 @@ enum VoiceRoutePolicy {
         guard case .api(let id, _, _) = selection else { return nil }
         let model = rewriteModel(chosen)
         return .api(connection: id, model: model, effort: rewriteEffort(effort, model: model))
+    }
+
+    /// A local transcription server lists no chat model unless one was added to it, and then the
+    /// second step is skipped: the transcriber's own clean mode already drops fillers.
+    static func hasRewriter(_ rewriter: AIModelSelection, connections: [AIConnection]) -> Bool {
+        guard let connection = routeConnection(rewriter, in: connections),
+            connection.provider == .openAICompatible, AIEndpointPolicy.isLoopback(connection.baseURL),
+            connection.models.contains(where: isTranscriptionModel)
+        else { return true }
+        return connection.models.contains(rewriter.model)
     }
 
     static func rewriteModel(_ chosen: String?) -> String {

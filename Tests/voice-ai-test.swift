@@ -899,7 +899,34 @@ struct VoiceAITests {
         expect(only(openAI, "gpt-transcribe"), "gpt-transcribe on OpenAI goes to the transcription endpoint")
         expect(!only(openAI, "gpt-audio"), "a chat model that hears audio stays on chat")
         expect(!only(gateway, "gpt-transcribe"), "a gateway never gets the transcription endpoint")
+        let local = AIConnection(
+            name: "Cohere", provider: .openAICompatible, baseURL: "http://127.0.0.1:8179/v1",
+            models: ["cohere-transcribe-2.0"])
+        let remote = AIConnection(
+            name: "Remote", provider: .openAICompatible, baseURL: "https://stt.example.com/v1",
+            models: ["cohere-transcribe-2.0"])
+        func onto(_ connection: AIConnection, _ model: String) -> Bool {
+            VoiceRoutePolicy.transcribesOnly(
+                .api(connection: connection.id, model: model, effort: nil), connections: [local, remote])
+        }
+        expect(onto(local, "cohere-transcribe-2.0"), "a transcriber on this Mac gets the transcription endpoint")
+        expect(!onto(local, "qwen3-chat"), "a chat model on the same local server stays on chat")
+        expect(!onto(remote, "cohere-transcribe-2.0"), "a remote server never gets the transcription endpoint")
+        let localHeard = AIModelSelection.api(connection: local.id, model: "cohere-transcribe-2.0", effort: nil)
+        let localRewriter = VoiceRoutePolicy.rewriter(after: localHeard, model: nil, effort: nil)!
+        expect(
+            !VoiceRoutePolicy.hasRewriter(localRewriter, connections: [local]),
+            "a local transcriber with no chat model skips the second step")
+        var withChat = local
+        withChat.models.append("gpt-6-luna")
+        expect(
+            VoiceRoutePolicy.hasRewriter(localRewriter, connections: [withChat]),
+            "a local server that lists the rewrite model keeps the second step")
         let heard = AIModelSelection.api(connection: openAI.id, model: "gpt-transcribe", effort: nil)
+        expect(
+            VoiceRoutePolicy.hasRewriter(
+                VoiceRoutePolicy.rewriter(after: heard, model: nil, effort: nil)!, connections: connections),
+            "OpenAI's own rewrite step is never second-guessed")
         expect(
             VoiceRoutePolicy.rewriter(after: heard, model: nil, effort: nil)
                 == .api(connection: openAI.id, model: "gpt-6-luna", effort: "none"),
