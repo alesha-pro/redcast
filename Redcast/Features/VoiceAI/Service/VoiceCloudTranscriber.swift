@@ -69,7 +69,7 @@ final class VoiceCloudTranscriber {
         guard let route, VoiceRoutePolicy.transcribesOnly(route, connections: aiSettings.connections),
             case .api(let id, _, _) = route, let connection = aiSettings.connection(id: id)
         else { return nil }
-        return connection.models.filter { !$0.hasPrefix(VoiceRoutePolicy.transcriptionModel) }
+        return connection.models.filter { !VoiceRoutePolicy.isTranscriptionModel($0) }
     }
 
     /// Turning it on is consent: the dialog names the destination, and approval saves that one.
@@ -254,7 +254,8 @@ final class VoiceCloudTranscriber {
             ?? (voice.cleanup ? VoicePrompt.cleanupRequest(transcript: transcript) : nil)
         guard let rewrite,
             let rewriter = VoiceRoutePolicy.rewriter(
-                after: selection, model: voice.dictationRewriteModel, effort: voice.dictationRewriteEffort)
+                after: selection, model: voice.dictationRewriteModel, effort: voice.dictationRewriteEffort),
+            VoiceRoutePolicy.hasRewriter(rewriter, connections: aiSettings.connections)
         else {
             return Transcription(text: transcript, transcript: nil, mode: nil, model: model)
         }
